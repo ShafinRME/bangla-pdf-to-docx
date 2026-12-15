@@ -46,7 +46,7 @@
   <h1>PDF &rarr; DOCX Converter (Bangla + English)</h1>
   <div class="sub">Website + installable web app &middot; Project plan, architecture and day-by-day timeline</div>
   <div class="sub bn" style="margin-top:4px">পিডিএফ থেকে ওয়ার্ড (DOCX) &mdash; বাংলা ও ইংরেজি ফন্ট না ভেঙে, সঠিক ফরম্যাটে</div>
-  <div class="meta">Version 1.0 &middot; Prepared 15 December 2026 &middot; 30 working days &middot; 100% free tools and hosting</div>
+  <div class="meta">Version 1.1 (free local tools first, Gemini optional) &middot; Updated 15 December 2026 &middot; 30 working days &middot; 100% free tools and hosting</div>
 </div>
 
 <h2>1. Can this be built? Yes &mdash; here is the honest answer</h2>
@@ -55,27 +55,28 @@
   <tr><th style="width:24%">PDF type</th><th style="width:38%">Why normal converters break it</th><th>Our fix</th></tr>
   <tr><td><b>A. Unicode Bangla</b><br><span class="small">(typed in Avro / Google Docs / Word with Nirmala, Kalpurush, SolaimanLipi, Noto&hellip;)</span></td>
       <td>The PDF stores <i>glyph shapes</i>, not letters. Conjuncts (যুক্তাক্ষর) and vowel signs like ি ে ৈ are stored in visual order, so extracted text comes out scrambled: e.g. &ldquo;কি&rdquo; becomes &ldquo;িক&rdquo;, conjuncts vanish.</td>
-      <td>Extract text, then run a <b>Bangla repair + quality check</b>. If the text is still broken, send that page to the AI vision model (it reads the page like a human).</td></tr>
+      <td>Extract text, then run a <b>Bangla repair + quality check</b>. If the text is still broken, treat that page as an image and read it with OCR.</td></tr>
   <tr><td><b>B. Legacy / Bijoy Bangla</b><br><span class="small">(SutonnyMJ, other &ldquo;MJ&rdquo; ANSI fonts)</span></td>
       <td>Text is stored as English letters that only <i>look</i> Bangla because of the font. Extracted text is gibberish like &ldquo;evsjv&rdquo;.</td>
       <td>Detect the font name, convert <b>Bijoy &rarr; Unicode</b> with a mapping table, then write real Unicode Bangla into the DOCX.</td></tr>
   <tr><td><b>C. Scanned / image PDF</b><br><span class="small">(photo, scanner, screenshot)</span></td>
       <td>There is no text at all &mdash; only pictures.</td>
-      <td><b>AI OCR</b>: the vision model reads the page and returns structured blocks (headings, paragraphs, tables, lists), which we rebuild as a DOCX.</td></tr>
+      <td><b>Free local OCR</b> (Tesseract / Surya on our own server) plus layout detection finds headings, paragraphs, tables and lists, which we rebuild as a DOCX. Optional <b>&ldquo;High accuracy&rdquo;</b> mode uses Gemini for hard pages.</td></tr>
 </table>
 <p><b>Fonts in the output:</b> Word stores Bangla in a separate &ldquo;complex-script&rdquo; font slot. Most converters only set the English font, so Bangla falls back to a random font and looks broken. We will set <b>both</b> slots on every run of text (English &rarr; e.g. Calibri/Times New Roman; Bangla &rarr; Noto Serif Bengali / Kalpurush / SolaimanLipi), set the language to <code>bn-BD</code>, and optionally <b>embed the Bangla font inside the DOCX</b> so it opens correctly even on a computer without that font.</p>
 
-<h2>2. &ldquo;World&rsquo;s best model, but free&rdquo; &mdash; the strategy</h2>
-<p>The very strongest AI models are paid. The best <b>free</b> setup is a combination, and we pick the final winner with a real test on <i>your</i> PDFs on Day 3 (not by guessing):</p>
+<h2>2. Free tools first &mdash; AI only as an optional extra</h2>
+<p>The free cloud AI APIs are now too small to power a public website. In December 2026 the free Gemini API allows only about <b>20 requests a day on Flash</b> (about 500 a day on Flash-Lite, and none on Pro). One page is one request, so that is about 20 scanned pages a day for the whole site. Paid subscriptions don&rsquo;t change this: <b>Google AI Pro</b> raises limits only inside the AI Studio website, and <b>Claude Max</b> covers building the app, not the app&rsquo;s own API calls. On the free tier Google may also use uploaded content to improve its products.</p>
+<p>So the app runs on <b>free local tools by default</b>: unlimited, private (files never leave our server) and $0. Gemini becomes an optional &ldquo;High accuracy&rdquo; button. Day 3 tests every option on <i>your</i> PDFs.</p>
 <table>
-  <tr><th style="width:24%">Engine</th><th style="width:14%">Cost</th><th>Role</th></tr>
-  <tr><td><b>Google Gemini (Flash family) via AI Studio API</b></td><td>Free tier</td><td>Primary AI vision/OCR engine. Very strong at Bangla, understands tables and layout, returns structured JSON. Free tier has daily request limits &mdash; enough for development and a small public launch.</td></tr>
-  <tr><td><b>Open-source vision models</b> (e.g. Qwen-VL family, olmOCR) via Hugging Face</td><td>Free</td><td>Candidate alternative / fallback; benchmarked on Day 3.</td></tr>
-  <tr><td><b>Surya OCR</b> and <b>Tesseract (ben + eng)</b></td><td>Free, runs on our server</td><td>Offline fallback when the AI quota is used up. Lower quality, but never fails.</td></tr>
-  <tr><td><b>PyMuPDF + pdf2docx</b></td><td>Free, open source</td><td>Fast layout engine for digital PDFs (positions, tables, images, columns). No AI needed when text is clean.</td></tr>
+  <tr><th style="width:24%">Engine</th><th style="width:16%">Cost / limit</th><th>Role</th></tr>
+  <tr><td><b>PyMuPDF + pdf2docx</b></td><td>Free, unlimited</td><td><b>Default</b> for digital PDFs: positions, tables, images, columns.</td></tr>
+  <tr><td><b>Our Bangla repair rules + Bijoy&rarr;Unicode converter</b></td><td>Free, unlimited</td><td><b>Default</b>. Fixes Unicode text order and converts SutonnyMJ/Bijoy. Pure rules, no AI.</td></tr>
+  <tr><td><b>Tesseract (ben + eng)</b> and <b>Surya OCR</b></td><td>Free, unlimited, runs on our server</td><td><b>Default</b> for scanned pages, with layout detection for headings, tables and reading order. Good on clean prints, weaker on blurry or handwritten pages.</td></tr>
   <tr><td><b>python-docx</b> (+ low-level XML)</td><td>Free</td><td>Builds the final DOCX with correct Bangla + English fonts, styles, tables, images.</td></tr>
+  <tr><td><b>Google Gemini API</b> (free tier)</td><td>~20 pages/day (Flash) or ~500/day (Flash-Lite)</td><td><b>Optional</b> &ldquo;High accuracy&rdquo; mode for hard scanned pages, used only while the daily quota lasts. The app works fully without it.</td></tr>
 </table>
-<div class="box"><b>Key idea &mdash; &ldquo;smart routing&rdquo;:</b> every page is checked first. Clean digital pages go through the fast free layout engine; only pages that are scanned or have broken Bangla use the AI model. This keeps quality high and keeps us inside free limits.</div>
+<div class="box"><b>Key idea &mdash; &ldquo;smart routing&rdquo;:</b> every page is checked first. Digital pages use the fast layout engine and Bangla repair; scanned or broken pages use local OCR. Users can choose &ldquo;High accuracy&rdquo; for a few hard pages if they agree to cloud processing.</div>
 
 <h2>3. Architecture (all free hosting)</h2>
 <div class="diagram">  User (browser / phone, installable PWA)
@@ -95,8 +96,8 @@
   |   1. Analyzer -> per page: Unicode? Bijoy? scanned?          |
   |   2a. Digital  -> PyMuPDF / pdf2docx layout                  |
   |         + Bijoy->Unicode  + Bangla repair + quality score    |
-  |   2b. Scanned / broken -> render 300 DPI -> AI vision OCR    |
-  |         (Gemini free tier -> fallback Surya / Tesseract)     |
+  |   2b. Scanned / broken -> render 300 DPI -> local OCR        |
+  |         (Tesseract / Surya + layout; Gemini optional)        |
   |   3. DOCX builder -> styles, tables, images, dual fonts,     |
   |         bn-BD language, optional embedded Bangla font        |
   |   4. Files auto-deleted after 1 hour (privacy)               |
@@ -110,7 +111,7 @@
   <tr><td>Code + CI</td><td>GitHub (free)</td><td>Repository, issue tracking, automatic tests with GitHub Actions.</td></tr>
   <tr><td>Backend</td><td>Hugging Face Spaces (Docker, free CPU)</td><td>No credit card needed. Sleeps after long inactivity (wakes on first request, ~30&ndash;60 s).</td></tr>
   <tr><td>Frontend</td><td>Cloudflare Pages (free)</td><td>Unlimited bandwidth, commercial use allowed, free <code>*.pages.dev</code> address.</td></tr>
-  <tr><td>AI OCR</td><td>Google AI Studio API key (free tier)</td><td>Key kept secret on the server, never in the website code.</td></tr>
+  <tr><td>OCR</td><td>Tesseract + Surya inside our Docker image</td><td>No account or key needed. Optional Gemini key (free tier) kept secret on the server, never in the website code.</td></tr>
   <tr><td>Monitoring</td><td>UptimeRobot (free)</td><td>Alerts if the site goes down; also keeps the backend awake.</td></tr>
   <tr><td>Domain</td><td>Free subdomain, or your own later</td><td>A custom <code>.com</code> is the only optional paid item.</td></tr>
 </table>
@@ -127,7 +128,7 @@
 
 <div class="day"><div class="t"><b>Day 1</b>Accounts, repo and project skeleton</div>
   <div class="row"><span class="lbl">I do</span>Create folder structure (<code>backend/</code>, <code>frontend/</code>, <code>samples/</code>, <code>docs/</code>), Python virtual environment, base config, coding rules, first automated test, GitHub Actions CI file. Connect to your GitHub repo and push.</div>
-  <div class="you"><span class="lbl">&#9733; You</span>Create: (1) GitHub repo, (2) Hugging Face account, (3) Google AI Studio API key, (4) Cloudflare account. Detailed steps are in the README.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Create: (1) GitHub repo, (2) Hugging Face account, (3) Cloudflare account. The Google AI Studio key is optional and only needed by Day 11. Detailed steps are in the README.</div>
   <div class="row"><span class="lbl">Result</span>Project on GitHub, CI running green.</div></div>
 
 <div class="day"><div class="t"><b>Day 2</b>Sample PDF collection &amp; analyzer v0</div>
@@ -136,8 +137,8 @@
   <div class="row"><span class="lbl">Result</span>Test set + report of what types we must handle.</div></div>
 
 <div class="day"><div class="t"><b>Day 3</b>Engine benchmark &mdash; choose the &ldquo;best free model&rdquo;</div>
-  <div class="row"><span class="lbl">I do</span>Run every engine (PyMuPDF, pdf2docx, Tesseract, Surya, Gemini, an open VLM) on the test set. Measure character error rate for Bangla and English, table accuracy, speed, free limits. Write <code>docs/decision-engines.md</code>.</div>
-  <div class="row"><span class="lbl">Result</span>Data-based choice of primary and fallback engines.</div></div>
+  <div class="row"><span class="lbl">I do</span>Run every free local engine (PyMuPDF, pdf2docx, Tesseract, Surya) on the test set, plus Gemini on a few pages for comparison. Measure character error rate for Bangla and English, table accuracy and speed on a free CPU. Write <code>docs/decision-engines.md</code>.</div>
+  <div class="row"><span class="lbl">Result</span>Data-based choice of the default local OCR, and how much better Gemini really is.</div></div>
 
 <div class="phase">PHASE 1 &mdash; Core conversion engine (Python) <span>(Days 4&ndash;12)</span></div>
 
@@ -150,7 +151,7 @@
   <div class="row"><span class="lbl">Result</span>Legacy Bangla PDFs produce real Unicode text.</div></div>
 
 <div class="day"><div class="t"><b>Day 6</b>Unicode Bangla repair + quality score</div>
-  <div class="row"><span class="lbl">I do</span>Fix visual-order vowel signs (ি ে ৈ ো ৌ), rebuild conjuncts from glyph names where possible, normalise Unicode (NFC). Score each page; low score &rarr; send to AI OCR.</div>
+  <div class="row"><span class="lbl">I do</span>Fix visual-order vowel signs (ি ে ৈ ো ৌ), rebuild conjuncts from glyph names where possible, normalise Unicode (NFC). Score each page; low score &rarr; send to local OCR.</div>
   <div class="row"><span class="lbl">Result</span>Broken extractions are fixed or automatically rerouted.</div></div>
 
 <div class="day"><div class="t"><b>Day 7</b>Digital PDF &rarr; DOCX layout</div>
@@ -162,17 +163,18 @@
   <div class="you"><span class="lbl">&#9733; You</span>Open 3 output files in your Word / Google Docs and tell me if anything looks wrong (screenshot is enough).</div>
   <div class="row"><span class="lbl">Result</span>Bangla displays correctly in all three editors.</div></div>
 
-<div class="day"><div class="t"><b>Day 9</b>Scanned-page pipeline (AI OCR)</div>
-  <div class="row"><span class="lbl">I do</span>Render pages at 300 DPI, auto-deskew and clean (OpenCV), send to AI with a strict prompt that returns JSON blocks: heading / paragraph / list / table / image box / bold / italic.</div>
-  <div class="row"><span class="lbl">Result</span>Scanned Bangla page &rarr; structured, correct text.</div></div>
+<div class="day"><div class="t"><b>Day 9</b>Scanned-page pipeline (free local OCR)</div>
+  <div class="row"><span class="lbl">I do</span>Render pages at 300 DPI, auto-deskew and clean (OpenCV), detect layout (text blocks, headings, tables, images, reading order), OCR each block with Tesseract/Surya (Bangla + English). Output the same JSON blocks format: heading / paragraph / list / table / image box.</div>
+  <div class="row"><span class="lbl">Result</span>Scanned Bangla page &rarr; structured text, with no internet or API needed.</div></div>
 
 <div class="day"><div class="t"><b>Day 10</b>JSON blocks &rarr; DOCX builder</div>
-  <div class="row"><span class="lbl">I do</span>Build headings, paragraphs, numbered/bullet lists, real Word tables, cropped images, page size and margins from the AI output.</div>
+  <div class="row"><span class="lbl">I do</span>Build headings, paragraphs, numbered/bullet lists, real Word tables, cropped images, page size and margins from the OCR blocks.</div>
   <div class="row"><span class="lbl">Result</span>Scanned PDF &rarr; editable, well-formatted DOCX.</div></div>
 
-<div class="day"><div class="t"><b>Day 11</b>Hybrid mode, fallback and limits</div>
-  <div class="row"><span class="lbl">I do</span>Mix both pipelines page by page into one DOCX. Retry and rate-limit logic; when the free AI quota runs out, fall back to Surya/Tesseract automatically.</div>
-  <div class="row"><span class="lbl">Result</span>Any PDF converts, even when the AI is unavailable.</div></div>
+<div class="day"><div class="t"><b>Day 11</b>Hybrid mode + optional &ldquo;High accuracy&rdquo; (Gemini)</div>
+  <div class="row"><span class="lbl">I do</span>Mix digital and OCR pages into one DOCX. Add an optional Gemini engine behind the same JSON format, with a daily page counter, retries, and automatic return to local OCR when the free quota is used up.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>(Optional) create the Google AI Studio key and save it in <code>backend/.env</code>. Skip it and the app still works.</div>
+  <div class="row"><span class="lbl">Result</span>Any PDF converts for free; Gemini improves hard pages when available.</div></div>
 
 <div class="day"><div class="t"><b>Day 12</b>Quality run &amp; command-line tool</div>
   <div class="row"><span class="lbl">I do</span>Run all samples, compare scores with Day 3, fix the top 5 problems. Ship a CLI: <code>pdf2docx-bn input.pdf -o out.docx</code>.</div>
@@ -186,7 +188,7 @@
 
 <div class="day"><div class="t"><b>Day 14</b>Docker + Hugging Face Spaces deploy</div>
   <div class="row"><span class="lbl">I do</span>Dockerfile with Bangla fonts, Tesseract and models installed; GitHub Action that deploys automatically.</div>
-  <div class="you"><span class="lbl">&#9733; You</span>Create the Space, add the Gemini key as a <b>Secret</b> in Space settings, and add a Hugging Face access token to GitHub repo secrets (I&rsquo;ll guide click by click).</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Create the Space, (optional) add the Gemini key as a <b>Secret</b> in Space settings, and add a Hugging Face access token to GitHub repo secrets (I&rsquo;ll guide click by click).</div>
   <div class="row"><span class="lbl">Result</span>Public backend URL working.</div></div>
 
 <div class="day"><div class="t"><b>Day 15</b>Security &amp; privacy hardening</div>
@@ -200,7 +202,7 @@
   <div class="you"><span class="lbl">&#9733; You</span>Choose the app name and (optional) logo / colours.</div></div>
 
 <div class="day"><div class="t"><b>Day 17</b>Upload &amp; convert screen</div>
-  <div class="row"><span class="lbl">I do</span>Drag &amp; drop, file checks, options (Auto / Force OCR, output font choice, embed fonts), live per-page progress.</div></div>
+  <div class="row"><span class="lbl">I do</span>Drag &amp; drop, file checks, options (Auto / Force OCR / &ldquo;High accuracy&rdquo; with a clear cloud-processing notice, output font choice, embed fonts), live per-page progress.</div></div>
 
 <div class="day"><div class="t"><b>Day 18</b>Preview &amp; download</div>
   <div class="row"><span class="lbl">I do</span>Side-by-side preview: original PDF page vs converted DOCX in the browser; download button; error messages in Bangla and English.</div></div>
@@ -250,29 +252,32 @@
   <tr><th style="width:10%">When</th><th style="width:38%">What</th><th>Why</th></tr>
   <tr><td><b>Before Day 1</b></td><td>GitHub account + <b>empty</b> repo (no README), then send me its URL</td><td>To store all code and history.</td></tr>
   <tr><td>Before Day 1</td><td>Hugging Face account</td><td>Free backend hosting.</td></tr>
-  <tr><td>Before Day 1</td><td>Google AI Studio API key (free)</td><td>The AI that reads Bangla pages. Save it in a file I tell you &mdash; <b>never paste keys into chat</b>.</td></tr>
-  <tr><td>Before Day 1</td><td>Cloudflare account</td><td>Free website hosting.</td></tr>
+    <tr><td>Before Day 1</td><td>Cloudflare account</td><td>Free website hosting.</td></tr>
   <tr><td>Day 2</td><td>10&ndash;20 real sample PDFs</td><td>So the app is tuned to the documents you actually have.</td></tr>
   <tr><td>Day 8, 19, 28</td><td>Short manual tests</td><td>Check output in your Word / phone.</td></tr>
   <tr><td>Day 14, 20</td><td>Paste secrets into service dashboards</td><td>Keys go into the services directly, not into code.</td></tr>
   <tr><td>Day 16</td><td>App name, colours</td><td>Branding.</td></tr>
+  <tr><td>Day 11 (optional)</td><td>Google AI Studio API key (free tier)</td><td>Only for &ldquo;High accuracy&rdquo; mode. Save it in <code>backend/.env</code> &mdash; <b>never paste keys into chat</b>.</td></tr>
   <tr><td>Day 25, 30</td><td>Optional: Google Cloud project, domain</td><td>Google Docs export, custom address.</td></tr>
 </table>
 
 <h2>6. Risks and how we handle them</h2>
 <table>
   <tr><th style="width:30%">Risk</th><th>Mitigation</th></tr>
-  <tr><td>Free AI limits change or run out</td><td>Smart routing (AI only for pages that need it), caching, automatic open-source fallback, daily usage counter.</td></tr>
-  <tr><td>Some Bangla PDFs have badly broken text</td><td>Quality score per page; low score &rarr; AI vision re-reads the page image instead of trusting the text.</td></tr>
+  <tr><td>Free AI limits are tiny and keep changing</td><td>The app does not depend on AI. Local OCR is the default; Gemini is optional, with a daily counter and automatic fallback.</td></tr>
+  <tr><td>Local OCR is weaker on blurry or handwritten scans</td><td>Image clean-up (deskew, contrast) before OCR, choose the better of Tesseract and Surya on Day 3, and offer &ldquo;High accuracy&rdquo; for those pages.</td></tr>
+  <tr><td>Free CPU server is slow for OCR</td><td>Digital pages need no OCR (fast). For scanned pages: per-page progress bar, page limits for free use, and a queue.</td></tr>
+  <tr><td>Some Bangla PDFs have badly broken text</td><td>Quality score per page; low score &rarr; OCR re-reads the page image instead of trusting the text.</td></tr>
   <tr><td>Exact visual layout can&rsquo;t always be copied 100%</td><td>Goal is <i>correct text + correct structure</i> (headings, tables, lists, fonts) that is easy to edit &mdash; which is what users need from a DOCX. A &ldquo;keep exact layout&rdquo; mode is offered for simple pages.</td></tr>
   <tr><td>Free backend sleeps when unused</td><td>&ldquo;Waking up server&rdquo; message in UI; uptime ping keeps it awake.</td></tr>
   <tr><td>Open-source licences (PyMuPDF is AGPL, pdf2docx GPL)</td><td>Keep the repo public (open source) &mdash; fully compliant and free. If you later want a closed commercial product, we swap these parts (noted in docs).</td></tr>
-  <tr><td>Privacy of uploaded documents</td><td>Files deleted after 1 hour, never stored in logs, clear privacy notice that AI pages are processed by Google&rsquo;s API.</td></tr>
+  <tr><td>Privacy of uploaded documents</td><td>Files deleted after 1 hour, never stored in logs, everything processed on our own server by default. Only &ldquo;High accuracy&rdquo; pages go to Google, after the user agrees.</td></tr>
 </table>
 
 <h2>7. Definition of &ldquo;done&rdquo; for v1.0</h2>
 <ul>
-  <li>Unicode, Bijoy and scanned Bangla+English PDFs convert to DOCX with <b>&ge; 98% correct characters</b> on our test set.</li>
+  <li>Unicode and Bijoy PDFs convert with <b>&ge; 99% correct characters</b>; clean scanned pages with <b>&ge; 95%</b> using free local OCR (higher with &ldquo;High accuracy&rdquo;) on our test set.</li>
+  <li>The app works fully with <b>no AI key and no internet API</b>.</li>
   <li>Bangla text opens without broken letters in MS Word, LibreOffice and Google Docs.</li>
   <li>Headings, bold/italic, lists, tables and images are kept.</li>
   <li>Website works on phone and desktop, can be installed as an app, and costs <b>&#2547;0 / $0</b> per month to run.</li>

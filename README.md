@@ -10,14 +10,15 @@ A free website and installable web app (PWA) that turns any PDF (typed Unicode B
 | Part | Tech | Hosting |
 |---|---|---|
 | Conversion engine | Python, PyMuPDF, pdf2docx, python-docx, OpenCV | n/a |
-| AI OCR | Google Gemini (free tier) → fallback Surya / Tesseract | Google AI Studio |
+| OCR (default) | Tesseract + Surya, free and unlimited, runs on our server | Inside the backend |
+| OCR (optional "High accuracy") | Google Gemini API free tier (~20 pages/day on Flash) | Google AI Studio |
 | Backend API | FastAPI in Docker | Hugging Face Spaces |
 | Website + app | Next.js, Tailwind, PWA | Cloudflare Pages |
 | CI | GitHub Actions | GitHub |
 
 ## Before Day 1: what you need to do
 
-Do these four things, then say **"Start Day 1"** in the chat.
+Do steps 1, 2 and 4, then say **"Start Day 1"** in the chat.
 
 ### 1. GitHub repository
 1. Sign in at https://github.com (create a free account if needed).
@@ -31,7 +32,9 @@ Do these four things, then say **"Start Day 1"** in the chat.
 1. Sign up at https://huggingface.co/join (free, no card).
 2. Verify your email. Nothing else yet; we create the Space on Day 14.
 
-### 3. Google AI Studio API key (the AI that reads Bangla)
+### 3. Google AI Studio API key (optional, needed by Day 11)
+Only for the optional "High accuracy" mode. The app works fully without it. Don't turn on billing, so it can never charge you.
+
 1. Go to https://aistudio.google.com and sign in with a Google account.
 2. Click **Get API key** → **Create API key**.
 3. **Do not paste the key in the chat.** Instead, create the file `backend/.env` in this folder with one line:
