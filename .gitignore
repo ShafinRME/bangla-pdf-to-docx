@@ -12,6 +12,7 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.ruff_cache/
 
 # Node
 node_modules/
@@ -28,3 +29,6 @@ tmp/
 Thumbs.db
 .vscode/
 .idea/
+*.egg-info/
+build/
+dist/
