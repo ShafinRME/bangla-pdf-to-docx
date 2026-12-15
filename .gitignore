@@ -36,3 +36,4 @@ dist/
 # Benchmark data and outputs
 bench/tessdata_best/
 bench/out/
+bench/tools/
