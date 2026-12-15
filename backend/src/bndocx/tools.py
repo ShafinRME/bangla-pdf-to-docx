@@ -25,3 +25,14 @@ def find_tesseract(configured: str | None = None) -> str | None:
         if candidate.is_file():
             return str(candidate)
     return None
+
+
+def find_llama_server() -> str | None:
+    """llama-server (llama.cpp) runs the Surya model on CPU."""
+    found = shutil.which("llama-server")
+    if found:
+        return found
+    repo = Path(__file__).resolve().parents[3]
+    local = repo / "bench" / "tools" / "llama" / "llama-server.exe"  # Windows dev copy (Day 3)
+    return str(local) if local.is_file() else None
+

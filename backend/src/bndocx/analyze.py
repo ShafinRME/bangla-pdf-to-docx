@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pymupdf
 
+from .structure import body_font_size, count_columns, find_ruled_tables
+
 UNICODE = "unicode"
 BIJOY = "bijoy"
 LATIN = "latin"
@@ -92,6 +94,19 @@ class PageInfo:
     bijoy_chars: int
     image_coverage: float
     fonts: list[str] = field(default_factory=list)
+    # Structure hints (Day 4)
+    width: float = 0.0           # pt, as displayed (rotation applied)
+    height: float = 0.0
+    rotation: int = 0
+    images: int = 0
+    columns: int = 1
+    tables: list[list[float]] = field(default_factory=list)  # ruled-grid boxes, pt
+    body_size: float = 0.0       # most common font size, pt
+    hidden_text: bool = False    # scanned page that also carries a text layer (usually bad OCR)
+
+    @property
+    def orientation(self) -> str:
+        return "landscape" if self.width > self.height else "portrait"
 
     @property
     def pipeline(self) -> str:
@@ -124,18 +139,18 @@ class DocumentInfo:
     def to_dict(self) -> dict:
         return {"path": self.path, "encrypted": self.encrypted, "error": self.error,
                 "main_kind": self.main_kind, "kinds": dict(self.kinds),
-                "pages": [asdict(p) | {"pipeline": p.pipeline} for p in self.pages]}
+                "pages": [asdict(p) | {"pipeline": p.pipeline, "orientation": p.orientation}
+                          for p in self.pages]}
 
 
-def _image_coverage(page: pymupdf.Page) -> float:
+def _image_coverage(page: pymupdf.Page) -> tuple[float, int]:
+    """Share of the page covered by images, and how many images there are."""
     area = abs(page.rect)
+    infos = page.get_image_info()
     if not area:
-        return 0.0
-    covered = 0.0
-    for info in page.get_image_info():
-        box = pymupdf.Rect(info["bbox"]) & page.rect
-        covered += abs(box)
-    return min(covered / area, 1.0)
+        return 0.0, len(infos)
+    covered = sum(abs(pymupdf.Rect(info["bbox"]) & page.rect) for info in infos)
+    return min(covered / area, 1.0), len(infos)
 
 
 def analyze_page(page: pymupdf.Page) -> PageInfo:
@@ -143,10 +158,14 @@ def analyze_page(page: pymupdf.Page) -> PageInfo:
     font_chars: Counter = Counter()
     legacy_text: list[str] = []
     plain_latin_text: list[str] = []
+    line_boxes: list[tuple[float, float, float, float]] = []
+    size_chars: Counter = Counter()
 
     # TEXTFLAGS_TEXT leaves out image data: without it, scanned books are ~100x slower.
     for block in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]:
         for line in block.get("lines", []):
+            if line["spans"] and any(s["text"].strip() for s in line["spans"]):
+                line_boxes.append(tuple(line["bbox"]))
             for span in line["spans"]:
                 text = span["text"]
                 chars = [c for c in text if not c.isspace()]
@@ -154,6 +173,7 @@ def analyze_page(page: pymupdf.Page) -> PageInfo:
                     continue
                 font = clean_font_name(span["font"])
                 font_chars[font] += len(chars)
+                size_chars[round(span["size"] * 2) / 2] += len(chars)
                 text_chars += len(chars)
                 if is_legacy_bangla_font(font):
                     bijoy += len(chars)
@@ -172,7 +192,7 @@ def analyze_page(page: pymupdf.Page) -> PageInfo:
         bijoy += moved
         latin = max(0, latin - moved)
 
-    coverage = _image_coverage(page)
+    coverage, images = _image_coverage(page)
     letters = bangla + latin + bijoy
     if text_chars < MIN_TEXT_CHARS:
         if coverage > 0.3:
@@ -190,6 +210,12 @@ def analyze_page(page: pymupdf.Page) -> PageInfo:
     else:
         kind = LATIN
 
+    tables: list = []
+    columns = 1
+    if kind not in (SCANNED, EMPTY, GRAPHICS):
+        tables = [[round(v, 1) for v in box] for box in find_ruled_tables(page)]
+        columns = count_columns(line_boxes, exclude=[tuple(t) for t in tables])
+
     return PageInfo(
         number=page.number + 1,
         kind=kind,
@@ -199,6 +225,14 @@ def analyze_page(page: pymupdf.Page) -> PageInfo:
         bijoy_chars=bijoy,
         image_coverage=round(coverage, 3),
         fonts=[f for f, _ in font_chars.most_common(5)],
+        width=round(page.rect.width, 1),
+        height=round(page.rect.height, 1),
+        rotation=page.rotation,
+        images=images,
+        columns=columns,
+        tables=tables,
+        body_size=body_font_size(size_chars),
+        hidden_text=kind == SCANNED and text_chars > 0,
     )
 
 
@@ -247,5 +281,7 @@ def format_document(info: DocumentInfo, show_pages: bool = False) -> str:
             lines.append(f"    p{p.number:<4} {p.kind:<8} chars={p.text_chars:<6}"
                          f" bn={p.bangla_chars:<6} latin={p.latin_chars:<6}"
                          f" bijoy={p.bijoy_chars:<6}"
-                         f" images={p.image_coverage:.0%}")
+                         f" images={p.image_coverage:.0%}"
+                         f" cols={p.columns} tables={len(p.tables)}"
+                         f" size={p.body_size:g} {p.orientation}")
     return "\n".join(lines)

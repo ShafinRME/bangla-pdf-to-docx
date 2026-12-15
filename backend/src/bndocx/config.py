@@ -22,6 +22,7 @@ class Settings:
     gemini_api_key: str | None = field(default=None, repr=False)
     gemini_model: str = "gemini-flash-lite-latest"  # chosen on Day 3 (docs/decision-engines.md)
     tesseract_cmd: str | None = None  # None: find it on PATH or in the usual install folder
+    surya_url: str | None = None      # running llama-server for Surya, e.g. http://127.0.0.1:8765
     max_upload_mb: int = 50
     max_pages: int = 300
 
@@ -51,6 +52,7 @@ def load_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
         gemini_api_key=get("GEMINI_API_KEY") or None,
         gemini_model=get("GEMINI_MODEL") or Settings.gemini_model,
         tesseract_cmd=get("TESSERACT_CMD") or None,
+        surya_url=get("SURYA_INFERENCE_URL") or None,
         max_upload_mb=_to_int(get("MAX_UPLOAD_MB"), Settings.max_upload_mb),
         max_pages=_to_int(get("MAX_PAGES"), Settings.max_pages),
     )
