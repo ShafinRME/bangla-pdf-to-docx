@@ -3,7 +3,7 @@
 A free website and installable web app (PWA) that turns any PDF (typed Unicode Bangla, legacy Bijoy/SutonnyMJ, or scanned) into a properly formatted, editable `.docx`, with no broken Bangla or English fonts.
 
 - 📄 **Plan and 30-day timeline:** [docs/Project-Timeline.pdf](docs/Project-Timeline.pdf) (source: [docs/timeline.html](docs/timeline.html))
-- 🧭 **Status:** Day 1 done (project skeleton, `bndocx doctor`, tests, CI). Next: **Day 2**: sample PDFs + analyzer.
+- 🧭 **Status:** Day 2 done (16 sample PDFs, `bndocx analyze` page-type detector: [report](docs/day2-sample-report.md)). Next: **Day 3**: OCR engine benchmark.
 - 🛠️ Backend setup and commands: [backend/README.md](backend/README.md) · Rules: [docs/coding-rules.md](docs/coding-rules.md)
 
 ## Stack (all free)

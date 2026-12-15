@@ -1,0 +1,14 @@
+বাংলা ও English মিশ্র নথি
+এটি একটি পরীক্ষামূলক নথি। This document mixes Bangla and English text to test the converter.
+১. উদ্দেশ্য (Purpose)
+পিডিএফ থেকে ওয়ার্ড ফাইল তৈরি করার সময় ফন্ট যেন না ভাঙে, সেটি নিশ্চিত করা।
+২. বৈশিষ্ট্য (Features)
+যুক্তাক্ষর সঠিক রাখা: ক্ষ, জ্ঞ, ন্ত্র, স্ক্র
+English words stay unchanged: Microsoft Word, Google Docs
+বাংলা সংখ্যা: ০১২৩৪৫৬৭৮৯ এবং English digits: 0123456789
+৩. ফলাফল সারণি (Results table)
+ক্রমিক	বিষয়	Score
+১	বাংলা	৯৫
+২	English	88
+৩	গণিত (Math)	৯০
+তারিখ: ১৫ ডিসেম্বর ২০২৬। স্থান: ঢাকা, বাংলাদেশ।
