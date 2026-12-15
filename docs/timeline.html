@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PDF to DOCX (Bangla + English) - Project Plan and 30-Day Timeline</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#1c2430; --muted:#5b6675; --line:#d9dee5; --accent:#0b6e4f; --accent2:#c0392b; --soft:#f3f6f4; --you:#fff6e5; --youline:#e0a526; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Nirmala UI", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  .bn { font-family: "Nirmala UI", "Vrinda", sans-serif; }
+  h1 { font-size: 24pt; margin: 0 0 4px; color: var(--accent); letter-spacing: -0.3px; }
+  h2 { font-size: 15pt; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); color: var(--accent); page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 6px; page-break-after: avoid; }
+  p { margin: 4px 0 8px; }
+  ul { margin: 4px 0 8px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  .cover { border-left: 6px solid var(--accent); padding: 6px 0 6px 16px; margin-bottom: 14px; }
+  .sub { color: var(--muted); font-size: 11.5pt; }
+  .meta { color: var(--muted); font-size: 9.5pt; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.5pt; page-break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 5px 7px; vertical-align: top; text-align: left; }
+  th { background: var(--soft); font-weight: 600; }
+  tr { page-break-inside: avoid; }
+  .box { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 8px 0 12px; page-break-inside: avoid; }
+  .warn { background: #fdf0ee; border-color: #efc3bd; }
+  .phase { background: var(--accent); color: #fff; padding: 6px 10px; border-radius: 5px; font-weight: 600; margin: 18px 0 8px; page-break-after: avoid; }
+  .phase span { font-weight: 400; opacity: .9; }
+  .day { border: 1px solid var(--line); border-radius: 6px; padding: 7px 11px 6px; margin: 0 0 8px; page-break-inside: avoid; }
+  .day .t { font-weight: 700; font-size: 10.8pt; }
+  .day .t b { color: var(--accent); margin-right: 6px; }
+  .day .row { margin: 3px 0; }
+  .lbl { display: inline-block; min-width: 74px; font-weight: 600; color: var(--muted); font-size: 9pt; text-transform: uppercase; letter-spacing: .3px; }
+  .you { background: var(--you); border-left: 3px solid var(--youline); padding: 3px 7px; margin: 4px 0 2px; border-radius: 3px; }
+  .you .lbl { color: #a06d00; }
+  .diagram { font-family: Consolas, "Courier New", monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; font-size: 8.6pt; background: #fbfcfd; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; white-space: pre; line-height: 1.35; page-break-inside: avoid; }
+  .pb { page-break-before: always; }
+  .tag { display:inline-block; font-size:8.5pt; padding:1px 6px; border-radius:10px; background:#e5f2ec; color:var(--accent); margin-left:6px; font-weight:600; }
+  .tag.y { background: #fff0cc; color:#8a5a00; }
+  .small { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>PDF &rarr; DOCX Converter (Bangla + English)</h1>
+  <div class="sub">Website + installable web app &middot; Project plan, architecture and day-by-day timeline</div>
+  <div class="sub bn" style="margin-top:4px">পিডিএফ থেকে ওয়ার্ড (DOCX) &mdash; বাংলা ও ইংরেজি ফন্ট না ভেঙে, সঠিক ফরম্যাটে</div>
+  <div class="meta">Version 1.0 &middot; Prepared 15 December 2026 &middot; 30 working days &middot; 100% free tools and hosting</div>
+</div>
+
+<h2>1. Can this be built? Yes &mdash; here is the honest answer</h2>
+<p>Yes. A PDF&rarr;DOCX converter that keeps Bangla and English text correct is achievable with free tools. The hard part is <b>not</b> making a DOCX file &mdash; it is getting the <b>correct Bangla text</b> out of the PDF. Bangla PDFs fail in three different ways, and the app must detect which case it is facing on every page:</p>
+<table>
+  <tr><th style="width:24%">PDF type</th><th style="width:38%">Why normal converters break it</th><th>Our fix</th></tr>
+  <tr><td><b>A. Unicode Bangla</b><br><span class="small">(typed in Avro / Google Docs / Word with Nirmala, Kalpurush, SolaimanLipi, Noto&hellip;)</span></td>
+      <td>The PDF stores <i>glyph shapes</i>, not letters. Conjuncts (যুক্তাক্ষর) and vowel signs like ি ে ৈ are stored in visual order, so extracted text comes out scrambled: e.g. &ldquo;কি&rdquo; becomes &ldquo;িক&rdquo;, conjuncts vanish.</td>
+      <td>Extract text, then run a <b>Bangla repair + quality check</b>. If the text is still broken, send that page to the AI vision model (it reads the page like a human).</td></tr>
+  <tr><td><b>B. Legacy / Bijoy Bangla</b><br><span class="small">(SutonnyMJ, other &ldquo;MJ&rdquo; ANSI fonts)</span></td>
+      <td>Text is stored as English letters that only <i>look</i> Bangla because of the font. Extracted text is gibberish like &ldquo;evsjv&rdquo;.</td>
+      <td>Detect the font name, convert <b>Bijoy &rarr; Unicode</b> with a mapping table, then write real Unicode Bangla into the DOCX.</td></tr>
+  <tr><td><b>C. Scanned / image PDF</b><br><span class="small">(photo, scanner, screenshot)</span></td>
+      <td>There is no text at all &mdash; only pictures.</td>
+      <td><b>AI OCR</b>: the vision model reads the page and returns structured blocks (headings, paragraphs, tables, lists), which we rebuild as a DOCX.</td></tr>
+</table>
+<p><b>Fonts in the output:</b> Word stores Bangla in a separate &ldquo;complex-script&rdquo; font slot. Most converters only set the English font, so Bangla falls back to a random font and looks broken. We will set <b>both</b> slots on every run of text (English &rarr; e.g. Calibri/Times New Roman; Bangla &rarr; Noto Serif Bengali / Kalpurush / SolaimanLipi), set the language to <code>bn-BD</code>, and optionally <b>embed the Bangla font inside the DOCX</b> so it opens correctly even on a computer without that font.</p>
+
+<h2>2. &ldquo;World&rsquo;s best model, but free&rdquo; &mdash; the strategy</h2>
+<p>The very strongest AI models are paid. The best <b>free</b> setup is a combination, and we pick the final winner with a real test on <i>your</i> PDFs on Day 3 (not by guessing):</p>
+<table>
+  <tr><th style="width:24%">Engine</th><th style="width:14%">Cost</th><th>Role</th></tr>
+  <tr><td><b>Google Gemini (Flash family) via AI Studio API</b></td><td>Free tier</td><td>Primary AI vision/OCR engine. Very strong at Bangla, understands tables and layout, returns structured JSON. Free tier has daily request limits &mdash; enough for development and a small public launch.</td></tr>
+  <tr><td><b>Open-source vision models</b> (e.g. Qwen-VL family, olmOCR) via Hugging Face</td><td>Free</td><td>Candidate alternative / fallback; benchmarked on Day 3.</td></tr>
+  <tr><td><b>Surya OCR</b> and <b>Tesseract (ben + eng)</b></td><td>Free, runs on our server</td><td>Offline fallback when the AI quota is used up. Lower quality, but never fails.</td></tr>
+  <tr><td><b>PyMuPDF + pdf2docx</b></td><td>Free, open source</td><td>Fast layout engine for digital PDFs (positions, tables, images, columns). No AI needed when text is clean.</td></tr>
+  <tr><td><b>python-docx</b> (+ low-level XML)</td><td>Free</td><td>Builds the final DOCX with correct Bangla + English fonts, styles, tables, images.</td></tr>
+</table>
+<div class="box"><b>Key idea &mdash; &ldquo;smart routing&rdquo;:</b> every page is checked first. Clean digital pages go through the fast free layout engine; only pages that are scanned or have broken Bangla use the AI model. This keeps quality high and keeps us inside free limits.</div>
+
+<h2>3. Architecture (all free hosting)</h2>
+<div class="diagram">  User (browser / phone, installable PWA)
+        |
+        |  upload PDF                              download .docx
+        v                                                ^
+  +----------------------------+                        |
+  |  FRONTEND  (website + PWA) |  Next.js + Tailwind, Bangla/English UI
+  |  Cloudflare Pages (free)   |  drag &amp; drop, progress, preview
+  +-------------+--------------+
+                | HTTPS (REST API)
+                v
+  +--------------------------------------------------------------+
+  |  BACKEND API  - Python FastAPI in Docker                     |
+  |  Hugging Face Spaces (free CPU, 16 GB RAM)                   |
+  |                                                              |
+  |   1. Analyzer -> per page: Unicode? Bijoy? scanned?          |
+  |   2a. Digital  -> PyMuPDF / pdf2docx layout                  |
+  |         + Bijoy->Unicode  + Bangla repair + quality score    |
+  |   2b. Scanned / broken -> render 300 DPI -> AI vision OCR    |
+  |         (Gemini free tier -> fallback Surya / Tesseract)     |
+  |   3. DOCX builder -> styles, tables, images, dual fonts,     |
+  |         bn-BD language, optional embedded Bangla font        |
+  |   4. Files auto-deleted after 1 hour (privacy)               |
+  +--------------------------------------------------------------+
+                |
+                v
+     GitHub repo (code, issues, CI with GitHub Actions - free)</div>
+
+<table>
+  <tr><th style="width:22%">Part</th><th style="width:30%">Free service</th><th>Notes</th></tr>
+  <tr><td>Code + CI</td><td>GitHub (free)</td><td>Repository, issue tracking, automatic tests with GitHub Actions.</td></tr>
+  <tr><td>Backend</td><td>Hugging Face Spaces (Docker, free CPU)</td><td>No credit card needed. Sleeps after long inactivity (wakes on first request, ~30&ndash;60 s).</td></tr>
+  <tr><td>Frontend</td><td>Cloudflare Pages (free)</td><td>Unlimited bandwidth, commercial use allowed, free <code>*.pages.dev</code> address.</td></tr>
+  <tr><td>AI OCR</td><td>Google AI Studio API key (free tier)</td><td>Key kept secret on the server, never in the website code.</td></tr>
+  <tr><td>Monitoring</td><td>UptimeRobot (free)</td><td>Alerts if the site goes down; also keeps the backend awake.</td></tr>
+  <tr><td>Domain</td><td>Free subdomain, or your own later</td><td>A custom <code>.com</code> is the only optional paid item.</td></tr>
+</table>
+
+<h2 class="pb">4. How we will work</h2>
+<ul>
+  <li><b>One day = one focused session.</b> At the start of each session, just tell me: <i>&ldquo;Start Day N&rdquo;</i>. I do that day&rsquo;s work, test it, commit it to git, and tell you exactly what you need to do (if anything).</li>
+  <li>Items marked <span class="you" style="padding:1px 6px">&#9733; YOU</span> are things only you can do (creating accounts, API keys, sharing sample PDFs, testing on your phone). Everything else I do.</li>
+  <li>Every day ends with something that <b>works and is saved</b> in the repo, so nothing is lost if we pause.</li>
+  <li>A &ldquo;day&rdquo; is a work session, not a calendar day &mdash; go faster or slower as you like.</li>
+</ul>
+
+<div class="phase">PHASE 0 &mdash; Setup &amp; research <span>(Days 1&ndash;3)</span></div>
+
+<div class="day"><div class="t"><b>Day 1</b>Accounts, repo and project skeleton</div>
+  <div class="row"><span class="lbl">I do</span>Create folder structure (<code>backend/</code>, <code>frontend/</code>, <code>samples/</code>, <code>docs/</code>), Python virtual environment, base config, coding rules, first automated test, GitHub Actions CI file. Connect to your GitHub repo and push.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Create: (1) GitHub repo, (2) Hugging Face account, (3) Google AI Studio API key, (4) Cloudflare account. Detailed steps are in the README.</div>
+  <div class="row"><span class="lbl">Result</span>Project on GitHub, CI running green.</div></div>
+
+<div class="day"><div class="t"><b>Day 2</b>Sample PDF collection &amp; analyzer v0</div>
+  <div class="row"><span class="lbl">I do</span>Build a test set: generate Unicode Bangla, Bijoy and mixed PDFs myself; write a script that reports for each page: has text layer? which fonts? Bijoy font? image-only?</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Put 10&ndash;20 <b>real</b> PDFs you care about into <code>samples/real/</code> (exam papers, office letters, books, scanned docs, tables). Only files you are allowed to share.</div>
+  <div class="row"><span class="lbl">Result</span>Test set + report of what types we must handle.</div></div>
+
+<div class="day"><div class="t"><b>Day 3</b>Engine benchmark &mdash; choose the &ldquo;best free model&rdquo;</div>
+  <div class="row"><span class="lbl">I do</span>Run every engine (PyMuPDF, pdf2docx, Tesseract, Surya, Gemini, an open VLM) on the test set. Measure character error rate for Bangla and English, table accuracy, speed, free limits. Write <code>docs/decision-engines.md</code>.</div>
+  <div class="row"><span class="lbl">Result</span>Data-based choice of primary and fallback engines.</div></div>
+
+<div class="phase">PHASE 1 &mdash; Core conversion engine (Python) <span>(Days 4&ndash;12)</span></div>
+
+<div class="day"><div class="t"><b>Day 4</b>PDF analyzer &amp; page router</div>
+  <div class="row"><span class="lbl">I do</span>Classify each page as Unicode-digital / Bijoy-digital / scanned / mixed. Detect language mix, columns, tables, images. Unit tests.</div>
+  <div class="row"><span class="lbl">Result</span><code>analyze(pdf)</code> returns a plan for every page.</div></div>
+
+<div class="day"><div class="t"><b>Day 5</b>Bijoy (SutonnyMJ) &rarr; Unicode converter</div>
+  <div class="row"><span class="lbl">I do</span>Full mapping table, correct ordering of kar/reph/conjuncts, list of known legacy font names. 100+ test words.</div>
+  <div class="row"><span class="lbl">Result</span>Legacy Bangla PDFs produce real Unicode text.</div></div>
+
+<div class="day"><div class="t"><b>Day 6</b>Unicode Bangla repair + quality score</div>
+  <div class="row"><span class="lbl">I do</span>Fix visual-order vowel signs (ি ে ৈ ো ৌ), rebuild conjuncts from glyph names where possible, normalise Unicode (NFC). Score each page; low score &rarr; send to AI OCR.</div>
+  <div class="row"><span class="lbl">Result</span>Broken extractions are fixed or automatically rerouted.</div></div>
+
+<div class="day"><div class="t"><b>Day 7</b>Digital PDF &rarr; DOCX layout</div>
+  <div class="row"><span class="lbl">I do</span>Layout conversion with pdf2docx (paragraphs, tables, images, columns), then replace the text with the repaired Bangla text.</div>
+  <div class="row"><span class="lbl">Result</span>First real DOCX from a digital Bangla+English PDF.</div></div>
+
+<div class="day"><div class="t"><b>Day 8</b>Font engine &mdash; &ldquo;fonts never break&rdquo;</div>
+  <div class="row"><span class="lbl">I do</span>Set English + Bangla (complex-script) fonts on every text run, <code>bn-BD</code> language tag, font mapping table (SutonnyMJ &rarr; Kalpurush, etc.), optional font embedding. Test opening in MS Word, LibreOffice and Google Docs.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Open 3 output files in your Word / Google Docs and tell me if anything looks wrong (screenshot is enough).</div>
+  <div class="row"><span class="lbl">Result</span>Bangla displays correctly in all three editors.</div></div>
+
+<div class="day"><div class="t"><b>Day 9</b>Scanned-page pipeline (AI OCR)</div>
+  <div class="row"><span class="lbl">I do</span>Render pages at 300 DPI, auto-deskew and clean (OpenCV), send to AI with a strict prompt that returns JSON blocks: heading / paragraph / list / table / image box / bold / italic.</div>
+  <div class="row"><span class="lbl">Result</span>Scanned Bangla page &rarr; structured, correct text.</div></div>
+
+<div class="day"><div class="t"><b>Day 10</b>JSON blocks &rarr; DOCX builder</div>
+  <div class="row"><span class="lbl">I do</span>Build headings, paragraphs, numbered/bullet lists, real Word tables, cropped images, page size and margins from the AI output.</div>
+  <div class="row"><span class="lbl">Result</span>Scanned PDF &rarr; editable, well-formatted DOCX.</div></div>
+
+<div class="day"><div class="t"><b>Day 11</b>Hybrid mode, fallback and limits</div>
+  <div class="row"><span class="lbl">I do</span>Mix both pipelines page by page into one DOCX. Retry and rate-limit logic; when the free AI quota runs out, fall back to Surya/Tesseract automatically.</div>
+  <div class="row"><span class="lbl">Result</span>Any PDF converts, even when the AI is unavailable.</div></div>
+
+<div class="day"><div class="t"><b>Day 12</b>Quality run &amp; command-line tool</div>
+  <div class="row"><span class="lbl">I do</span>Run all samples, compare scores with Day 3, fix the top 5 problems. Ship a CLI: <code>pdf2docx-bn input.pdf -o out.docx</code>.</div>
+  <div class="row"><span class="lbl">Result</span>Engine v1 done and tested.</div></div>
+
+<div class="phase">PHASE 2 &mdash; Backend API &amp; deployment <span>(Days 13&ndash;15)</span></div>
+
+<div class="day"><div class="t"><b>Day 13</b>FastAPI service</div>
+  <div class="row"><span class="lbl">I do</span>Endpoints: upload, job status with per-page progress, download. Background job queue, size and page limits, temp-file cleanup.</div>
+  <div class="row"><span class="lbl">Result</span>Backend works on your PC (<code>localhost</code>).</div></div>
+
+<div class="day"><div class="t"><b>Day 14</b>Docker + Hugging Face Spaces deploy</div>
+  <div class="row"><span class="lbl">I do</span>Dockerfile with Bangla fonts, Tesseract and models installed; GitHub Action that deploys automatically.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Create the Space, add the Gemini key as a <b>Secret</b> in Space settings, and add a Hugging Face access token to GitHub repo secrets (I&rsquo;ll guide click by click).</div>
+  <div class="row"><span class="lbl">Result</span>Public backend URL working.</div></div>
+
+<div class="day"><div class="t"><b>Day 15</b>Security &amp; privacy hardening</div>
+  <div class="row"><span class="lbl">I do</span>File-type validation, malicious/encrypted PDF handling, timeouts, CORS, per-IP rate limit, auto-delete after 1 hour, no logs of file content.</div>
+  <div class="row"><span class="lbl">Result</span>Safe to expose to the public.</div></div>
+
+<div class="phase">PHASE 3 &mdash; Website &amp; web app <span>(Days 16&ndash;21)</span></div>
+
+<div class="day"><div class="t"><b>Day 16</b>Frontend setup &amp; design</div>
+  <div class="row"><span class="lbl">I do</span>Next.js + Tailwind, colour and type system, Bangla/English language switch, landing page.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Choose the app name and (optional) logo / colours.</div></div>
+
+<div class="day"><div class="t"><b>Day 17</b>Upload &amp; convert screen</div>
+  <div class="row"><span class="lbl">I do</span>Drag &amp; drop, file checks, options (Auto / Force OCR, output font choice, embed fonts), live per-page progress.</div></div>
+
+<div class="day"><div class="t"><b>Day 18</b>Preview &amp; download</div>
+  <div class="row"><span class="lbl">I do</span>Side-by-side preview: original PDF page vs converted DOCX in the browser; download button; error messages in Bangla and English.</div></div>
+
+<div class="day"><div class="t"><b>Day 19</b>Installable web app (PWA) &amp; mobile</div>
+  <div class="row"><span class="lbl">I do</span>&ldquo;Install app&rdquo; on Android, iPhone and desktop, offline app shell, share-to-app from phone file manager (Android), fully responsive layout.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Install it on your phone and test one PDF.</div></div>
+
+<div class="day"><div class="t"><b>Day 20</b>Deploy frontend</div>
+  <div class="row"><span class="lbl">I do</span>Cloudflare Pages build config, environment variables, connect to backend URL.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>In Cloudflare, connect the GitHub repo (one-time, about 3 minutes).</div>
+  <div class="row"><span class="lbl">Result</span>Live website at <code>your-app.pages.dev</code>.</div></div>
+
+<div class="day"><div class="t"><b>Day 21</b>End-to-end testing</div>
+  <div class="row"><span class="lbl">I do</span>Automated browser tests (upload &rarr; convert &rarr; download &rarr; open DOCX &rarr; check Bangla text), fix bugs.</div></div>
+
+<div class="phase">PHASE 4 &mdash; Quality &amp; extra features <span>(Days 22&ndash;27)</span></div>
+
+<div class="day"><div class="t"><b>Day 22</b>Tables &amp; multi-column pages</div>
+  <div class="row"><span class="lbl">I do</span>Merged cells, borders, column layouts (newspapers, question papers).</div></div>
+<div class="day"><div class="t"><b>Day 23</b>Headers, footers, page numbers, footnotes, Bangla digits</div>
+  <div class="row"><span class="lbl">I do</span>Detect repeating header/footer, page numbers (০১২৩ / 0123), footnotes, maths-like content kept as images.</div></div>
+<div class="day"><div class="t"><b>Day 24</b>Large PDFs (100+ pages)</div>
+  <div class="row"><span class="lbl">I do</span>Chunked processing, resume after failure, memory limits, page-range selection.</div></div>
+<div class="day"><div class="t"><b>Day 25</b>&ldquo;Open in Google Docs&rdquo; (optional)</div>
+  <div class="row"><span class="lbl">I do</span>Google sign-in and upload of the DOCX to the user&rsquo;s own Google Drive, converted to a Google Doc.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Create a free Google Cloud project and OAuth consent screen (I&rsquo;ll guide). Skip this day if not needed.</div></div>
+<div class="day"><div class="t"><b>Day 26</b>Speed &amp; free-quota protection</div>
+  <div class="row"><span class="lbl">I do</span>Cache results by file hash, daily usage counter, queue, friendly &ldquo;try later&rdquo; message when free limits are reached.</div></div>
+<div class="day"><div class="t"><b>Day 27</b>SEO, analytics, legal pages</div>
+  <div class="row"><span class="lbl">I do</span>SEO for Bangla + English searches, free privacy-friendly analytics, Privacy Policy and Terms pages, accessibility check.</div></div>
+
+<div class="phase">PHASE 5 &mdash; Beta &amp; launch <span>(Days 28&ndash;30)</span></div>
+
+<div class="day"><div class="t"><b>Day 28</b>Beta test</div>
+  <div class="row"><span class="lbl">I do</span>In-app feedback button (&ldquo;this page converted badly&rdquo;), error reporting.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>Share the link with 5&ndash;10 friends; collect their bad PDFs (with permission).</div></div>
+<div class="day"><div class="t"><b>Day 29</b>Fix beta feedback &amp; documentation</div>
+  <div class="row"><span class="lbl">I do</span>Fix reported problems, user guide in Bangla and English, developer README.</div></div>
+<div class="day"><div class="t"><b>Day 30</b>Launch v1.0</div>
+  <div class="row"><span class="lbl">I do</span>Release tag <code>v1.0.0</code>, uptime monitoring, backup and maintenance checklist, plan for v2.</div>
+  <div class="you"><span class="lbl">&#9733; You</span>(Optional) buy a custom domain; create an UptimeRobot account.</div>
+  <div class="row"><span class="lbl">Result</span>Public website + installable app, live and monitored.</div></div>
+
+<h2 class="pb">5. Everything I will need from you (summary)</h2>
+<table>
+  <tr><th style="width:10%">When</th><th style="width:38%">What</th><th>Why</th></tr>
+  <tr><td><b>Before Day 1</b></td><td>GitHub account + <b>empty</b> repo (no README), then send me its URL</td><td>To store all code and history.</td></tr>
+  <tr><td>Before Day 1</td><td>Hugging Face account</td><td>Free backend hosting.</td></tr>
+  <tr><td>Before Day 1</td><td>Google AI Studio API key (free)</td><td>The AI that reads Bangla pages. Save it in a file I tell you &mdash; <b>never paste keys into chat</b>.</td></tr>
+  <tr><td>Before Day 1</td><td>Cloudflare account</td><td>Free website hosting.</td></tr>
+  <tr><td>Day 2</td><td>10&ndash;20 real sample PDFs</td><td>So the app is tuned to the documents you actually have.</td></tr>
+  <tr><td>Day 8, 19, 28</td><td>Short manual tests</td><td>Check output in your Word / phone.</td></tr>
+  <tr><td>Day 14, 20</td><td>Paste secrets into service dashboards</td><td>Keys go into the services directly, not into code.</td></tr>
+  <tr><td>Day 16</td><td>App name, colours</td><td>Branding.</td></tr>
+  <tr><td>Day 25, 30</td><td>Optional: Google Cloud project, domain</td><td>Google Docs export, custom address.</td></tr>
+</table>
+
+<h2>6. Risks and how we handle them</h2>
+<table>
+  <tr><th style="width:30%">Risk</th><th>Mitigation</th></tr>
+  <tr><td>Free AI limits change or run out</td><td>Smart routing (AI only for pages that need it), caching, automatic open-source fallback, daily usage counter.</td></tr>
+  <tr><td>Some Bangla PDFs have badly broken text</td><td>Quality score per page; low score &rarr; AI vision re-reads the page image instead of trusting the text.</td></tr>
+  <tr><td>Exact visual layout can&rsquo;t always be copied 100%</td><td>Goal is <i>correct text + correct structure</i> (headings, tables, lists, fonts) that is easy to edit &mdash; which is what users need from a DOCX. A &ldquo;keep exact layout&rdquo; mode is offered for simple pages.</td></tr>
+  <tr><td>Free backend sleeps when unused</td><td>&ldquo;Waking up server&rdquo; message in UI; uptime ping keeps it awake.</td></tr>
+  <tr><td>Open-source licences (PyMuPDF is AGPL, pdf2docx GPL)</td><td>Keep the repo public (open source) &mdash; fully compliant and free. If you later want a closed commercial product, we swap these parts (noted in docs).</td></tr>
+  <tr><td>Privacy of uploaded documents</td><td>Files deleted after 1 hour, never stored in logs, clear privacy notice that AI pages are processed by Google&rsquo;s API.</td></tr>
+</table>
+
+<h2>7. Definition of &ldquo;done&rdquo; for v1.0</h2>
+<ul>
+  <li>Unicode, Bijoy and scanned Bangla+English PDFs convert to DOCX with <b>&ge; 98% correct characters</b> on our test set.</li>
+  <li>Bangla text opens without broken letters in MS Word, LibreOffice and Google Docs.</li>
+  <li>Headings, bold/italic, lists, tables and images are kept.</li>
+  <li>Website works on phone and desktop, can be installed as an app, and costs <b>&#2547;0 / $0</b> per month to run.</li>
+</ul>
+<p class="small" style="margin-top:18px">Next step: create the accounts listed in section 5, then say <b>&ldquo;Start Day 1&rdquo;</b>.</p>
+
+</body>
+</html>
