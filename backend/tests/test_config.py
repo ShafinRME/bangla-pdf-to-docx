@@ -4,7 +4,7 @@ import pytest
 
 from bndocx.config import Settings, load_settings
 
-ENV_VARS = ("GEMINI_API_KEY", "GEMINI_MODEL", "MAX_UPLOAD_MB", "MAX_PAGES")
+ENV_VARS = ("GEMINI_API_KEY", "GEMINI_MODEL", "MAX_UPLOAD_MB", "MAX_PAGES", "TESSERACT_CMD")
 
 
 @pytest.fixture(autouse=True)

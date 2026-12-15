@@ -9,7 +9,6 @@ import importlib.metadata
 import json
 import os
 import platform
-import shutil
 import subprocess
 import sys
 import urllib.error
@@ -18,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import Settings
+from .tools import find_tesseract
 
 OK, WARN, FAIL = "OK", "WARN", "FAIL"
 
@@ -45,19 +45,23 @@ def check_package(dist: str, label: str) -> Check:
         return Check(label, FAIL, f"not installed (pip install {dist})")
 
 
-def check_tesseract() -> Check:
-    exe = shutil.which("tesseract")
+def check_tesseract(settings: Settings | None = None) -> Check:
+    exe = find_tesseract(settings.tesseract_cmd if settings else None)
     if not exe:
-        return Check("Tesseract OCR", WARN, "not installed (needed from Day 3)")
+        return Check("Tesseract OCR", WARN, "not installed (free OCR for scanned pages)")
     try:
         out = subprocess.run([exe, "--list-langs"], capture_output=True, text=True, timeout=20)
-        langs = set((out.stdout + out.stderr).split())
+        # Windows prints "script\Bengali", Linux "script/Bengali"; keep plain names too.
+        langs = set((out.stdout + out.stderr).replace("\\", "/").split())
+        ver = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=20)
+        version = (ver.stdout or ver.stderr).split()[1] if (ver.stdout or ver.stderr) else "?"
     except (OSError, subprocess.SubprocessError) as exc:
         return Check("Tesseract OCR", WARN, f"found but could not run: {exc}")
     missing = [lang for lang in ("ben", "eng") if lang not in langs]
     if missing:
         return Check("Tesseract OCR", WARN, f"missing language data: {', '.join(missing)}")
-    return Check("Tesseract OCR", OK, "ben + eng available")
+    extra = " + script/Bengali" if "script/Bengali" in langs else ""
+    return Check("Tesseract OCR", OK, f"{version}: ben + eng{extra}")
 
 
 def _font_dirs() -> list[Path]:
@@ -110,7 +114,7 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
         check_python(),
         check_package("pymupdf", "PyMuPDF"),
         check_package("python-docx", "python-docx"),
-        check_tesseract(),
+        check_tesseract(settings),
         check_bangla_fonts(),
         check_gemini(settings, online=online),
     ]

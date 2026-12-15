@@ -1,0 +1,9 @@
+# OCR benchmark environment (Day 3). Install:
+#   python -m venv bench\.venv
+#   bench\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   bench\.venv\Scripts\python.exe -m pip install -r bench\requirements.txt
+easyocr
+surya-ocr
+rapidfuzz
+pymupdf
+pillow

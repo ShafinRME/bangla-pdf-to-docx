@@ -32,3 +32,7 @@ Thumbs.db
 *.egg-info/
 build/
 dist/
+
+# Benchmark data and outputs
+bench/tessdata_best/
+bench/out/
